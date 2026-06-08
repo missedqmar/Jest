@@ -1,0 +1,31 @@
+name: NonDex Jest Check
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  nondex:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out Jest
+        uses: actions/checkout@v4
+        with:
+          repository: searchbox-io/Jest
+          ref: c4ded4f49a06f284fdf53cb23e84ca041c6596dd
+
+      - name: Set up Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Build jest-common
+        run: mvn clean install -DskipTests -pl jest-common -am
+
+      - name: Run test normally
+        run: mvn -pl jest-common test -Dtest=io.searchbox.indices.RolloverTest#testBasicUriWithSettingsGeneration
+
+      - name: Run test with NonDex
+        run: mvn -pl jest-common edu.illinois:nondex-maven-plugin:2.1.1:nondex -Dtest=io.searchbox.indices.RolloverTest#testBasicUriWithSettingsGeneration -DnondexRuns=10
