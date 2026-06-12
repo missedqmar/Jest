@@ -34,7 +34,15 @@ public class RolloverTest {
         Rollover rollover = new Rollover.Builder("twitter").conditions(rolloverConditions).settings(rolloverSettings).build();
         assertEquals("POST", rollover.getRestMethodName());
         assertEquals("twitter/_rollover", rollover.getURI(ElasticsearchVersion.UNKNOWN));
-        assertEquals("{\"settings\":{\"index.number_of_shards\":\"2\"},\"conditions\":{\"max_age\":\"1d\",\"max_docs\":\"10000\"}}", rollover.getData(new Gson()));
+        //assertEquals("{\"settings\":{\"index.number_of_shards\":\"2\"},\"conditions\":{\"max_age\":\"1d\",\"max_docs\":\"10000\"}}", rollover.getData(new Gson()));
+	//^^^Commented-out assert above assumes exact ordering of JSON.
+	String actual = rollover.getData(new Gson());
+	assertEquals(true, actual.contains("\"settings\""));
+	assertEquals(true, actual.contains("\"index.number_of_shards\":\"2\""));
+	assertEquals(true, actual.contains("\"conditions\""));
+	assertEquals(true, actual.contains("\"max_age\":\"1d\""));
+	assertEquals(true, actual.contains("\"max_docs\":\"10000\""));
+	//Tests the same thing, but now order independent.
     }
 
     @Test
